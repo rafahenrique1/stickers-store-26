@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#00338D">
+<title>Figurinhas do Lucas Nascimento — Copa do Mundo 2026</title>
+<link rel="manifest" href="data:application/json,{}">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="header-stripe"></div>
+<header>
+  <div class="header-bg-text">COPA 2026</div>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-trophy">🏆</div>
+      <div class="header-title">
+        <h1>Figurinhas do Lucas Nascimento — Copa do Mundo 2026</h1>
+        <p>Controle de Figurinhas · Seja bem vindo ao meu Acervo!</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="last-update">Atualizado: <strong id="last-update-date">—</strong></div>
+      <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">🌙 Dark</button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="setPage('consulta')" id="tab-consulta">🎴 Consulta de Figurinhas</button>
+  <button class="nav-tab" onclick="setPage('gestao')" id="tab-gestao">📊 Gestão de Estoque</button>
+  <button class="nav-tab" onclick="setPage('acervo')" id="tab-acervo">⚙️ Atualização de Acervo</button>
+</nav>
+
+<main>
+
+  <!-- ═══ PÁGINA 1: CONSULTA ═══ -->
+  <div class="page active" id="page-consulta">
+
+    <!-- BIG NUMBERS -->
+    <div class="bignums">
+      <div class="bignum red"><div class="bignum-icon">🗂️</div><div class="bignum-label">Total de figurinhas</div><div class="bignum-value" id="bn-total">—</div><div class="bignum-sub">repetidas no estoque</div></div>
+      <div class="bignum blue"><div class="bignum-icon">🎯</div><div class="bignum-label">Figurinhas distintas</div><div class="bignum-value" id="bn-unique">—</div><div class="bignum-sub">códigos únicos</div></div>
+      <div class="bignum gold"><div class="bignum-icon">🛡️</div><div class="bignum-label">Escudos de time</div><div class="bignum-value" id="bn-shields">—</div><div class="bignum-sub" id="bn-shields-sub">figurinhas terminadas em 1</div></div>
+      <div class="bignum green-c"><div class="bignum-icon">🥇</div><div class="bignum-label">Maior acervo</div><div class="bignum-value" id="bn-top">—</div><div class="bignum-sub" id="bn-top-sub">seleção com mais distintas</div></div>
+    <div class="bignum" style="border-top:4px solid #7c3aed"><div class="bignum-icon">🌟</div><div class="bignum-label">Figurinhas FWC</div><div class="bignum-value" style="color:#7c3aed" id="bn-fwc">—</div><div class="bignum-sub">especiais FIFA World Cup</div></div>
+    </div>
+
+    <!-- CONSULTA TROCAS -->
+    <div class="section-label">Consulta de trocas</div>
+    <div class="panel gold-top">
+      <div class="panel-title">O que você precisa?</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6">Cole aqui a lista de figurinhas que você <strong>está buscando</strong>. O sistema verifica o que o Lucas tem disponível.</p>
+      <div class="input-row">
+        <textarea id="troca-input" class="gold-focus" placeholder="Cole os códigos que você está buscando — ex: MEX1, QAT13, SEN7…" style="flex:1;min-width:220px;min-height:72px;"></textarea>
+        <div class="btn-col">
+          <button class="btn btn-gold" onclick="consultarTroca()">🔍 Consultar</button>
+          <button class="btn btn-secondary" onclick="limparTroca()">Limpar</button>
+        </div>
+      </div>
+      <div class="minha-lista-save">
+
+      </div>
+      <div class="minha-lista-info" id="minha-lista-info"></div>
+      <div class="troca-result" id="troca-result">
+        <div class="troca-result-header">
+          <span class="troca-result-title">Resultado</span>
+          <div class="troca-summary">
+            <span class="troca-badge have" id="troca-count-have">✅ 0 disponíveis</span>
+            <span class="troca-badge nothave" id="troca-count-no">❌ 0 indisponíveis</span>
+            <button class="copy-btn" onclick="copiarResultado()" style="padding:12px 24px;font-size:14px;font-weight:700;border-radius:10px;border:2px solid var(--copa-gold);background:var(--copa-gold);color:#3d2600;cursor:pointer;transition:all .15s;">📋 Copiar lista de disponíveis para enviar</button>
+          <button class="btn-whatsapp" id="btn-whatsapp-troca" onclick="abrirWhatsapp()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.122 1.523 5.86L0 24l6.335-1.499A11.934 11.934 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.794 9.794 0 01-5.017-1.378l-.36-.214-3.732.882.935-3.618-.235-.372A9.757 9.757 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182S21.818 6.58 21.818 12 17.42 21.818 12 21.818z"/></svg>
+            Enviar pelo WhatsApp
+          </button>
+          </div>
+        </div>
+        <div class="troca-mini-label">🟢 Tenho para troca</div>
+        <div class="troca-list" id="troca-have"></div>
+        <div class="troca-mini-label" style="margin-top:14px">🔴 Não tenho</div>
+        <div class="troca-list" id="troca-nothave"></div>
+      </div>
+    </div>
+
+    <!-- ZERADAS (acima do acervo) -->
+    <div class="section-label">Seleções zeradas</div>
+    <div class="panel">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:4px">Seleções sem nenhuma figurinha no estoque:</p>
+      <div class="zeroed-chips" id="zeroed-list"></div>
+    </div>
+
+    <!-- ACERVO DETALHADO -->
+    <div class="section-label">Acervo detalhado</div>
+    <div class="filter-row" style="margin-bottom:8px;flex-wrap:wrap;">
+      <input class="search-input" id="player-search" placeholder="🔍  Jogador ou código (ex: Messi, MEX14)…" oninput="renderDetail()" style="flex:1;min-width:180px;width:100%;">
+    </div>
+    <div class="filter-row" style="margin-bottom:6px">
+      <span style="font-size:11px;color:var(--muted);font-weight:600">Ordenar:</span>
+      <button class="filter-btn active" id="dsort-unique" onclick="setDetailSort('unique')">Mais distintas</button>
+      <button class="filter-btn" id="dsort-alpha" onclick="setDetailSort('alpha')">A → Z</button>
+      <button class="filter-btn" id="dsort-group" onclick="setDetailSort('group')">Por grupo</button>
+    </div>
+    <div class="filter-row" style="margin-bottom:12px">
+      <span style="font-size:11px;color:var(--muted);font-weight:600">Filtrar por grupo:</span>
+      <button class="filter-btn group-btn active" id="dgrp-all" onclick="setDetailGroup('all')">Todos</button>
+      <div id="dgrp-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+    <div id="detail-grid"></div>
+
+  </div><!-- /page-consulta -->
+
+  <!-- ═══ PÁGINA 3: GESTÃO DE ESTOQUE ═══ -->
+  <div class="page" id="page-gestao">
+
+    <!-- RANKING -->
+    <div class="section-label">Ranking por seleção</div>
+    <div class="filter-row" style="margin-bottom:6px">
+      <input class="search-input" id="search" placeholder="🔍  Buscar seleção…" oninput="renderRanking()">
+      <button class="filter-btn active" id="sort-unique" onclick="setSort('unique')">Mais distintas</button>
+      <button class="filter-btn" id="sort-total" onclick="setSort('total')">Mais total</button>
+      <button class="filter-btn" id="sort-alpha" onclick="setSort('alpha')">A → Z</button>
+      <button class="filter-btn" id="sort-group" onclick="setSort('group')">Por grupo</button>
+    </div>
+    <div class="filter-row" style="margin-bottom:14px">
+      <span style="font-size:11px;color:var(--muted);font-weight:600">Grupo:</span>
+      <button class="filter-btn group-btn active" id="grp-all" onclick="setGroup('all')">Todos</button>
+      <div id="grp-btns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:6px;display:none" class="scroll-hint">← Deslize para ver mais →</p>
+    <div class="ranking-wrap" style="margin-bottom:28px">
+      <table>
+        <thead><tr>
+          <th class="right" style="width:36px">#</th>
+          <th>Seleção</th>
+          <th class="right">Distintas</th>
+          <th class="right">Total</th>
+          <th class="right">Repetidas</th>
+          <th class="right">Escudos</th>
+          <th style="width:100px"></th>
+        </tr></thead>
+        <tbody id="ranking-body"></tbody>
+      </table>
+    </div>
+
+    <!-- CHART: COBERTURA POR GRUPO -->
+    <div class="section-label">Cobertura por grupo</div>
+    <div class="panel" style="margin-bottom:24px">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Figurinhas distintas que você possui vs total do álbum (20 por seleção × 4 seleções = 80 por grupo)</p>
+      <div id="chart-coverage"></div>
+    </div>
+
+    <!-- CHART: HEATMAP -->
+    <div class="section-label">Heatmap de disponibilidade</div>
+    <div class="panel" style="margin-bottom:24px">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Figurinhas <strong>distintas</strong> por seleção. Verde = mais distintas, vermelho = poucas ou nenhuma.</p>
+      <div id="chart-heatmap" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;" class="heatmap-grid"></div>
+    </div>
+
+    <!-- CHART: EVOLUÇÃO -->
+    <div class="section-label">Evolução do estoque</div>
+    <div class="panel" style="margin-bottom:24px">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Histórico de entradas e saídas ao longo do tempo (baseado no histórico de transações)</p>
+      <canvas id="chart-evolution" height="100"></canvas>
+    </div>
+
+    <!-- RESUMO POR PESSOA -->
+    <div class="section-label">Resumo por pessoa</div>
+    <div class="panel" style="margin-bottom:24px">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Ranking das pessoas com quem você mais transacionou, extraído do histórico.</p>
+      <div id="chart-pessoas"></div>
+    </div>
+
+    <!-- LISTA DE FIGURINHAS FALTANTES -->
+    <div class="section-label">Lista de faltantes para compra</div>
+    <div class="panel blue-top" style="margin-bottom:24px">
+      <div class="panel-title">Gerar lista de prioridade</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">
+        Informe a quantidade máxima de figurinhas e o sistema gera uma lista das que você <strong>não possui</strong>, ordenada das seleções com <strong>menos distintas</strong> para as com mais.
+      </p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Quantidade:</label>
+          <input type="number" id="wish-qty" min="1" max="994" value="50"
+            style="width:90px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:8px 12px;outline:none;text-align:center;">
+        </div>
+        <button class="btn btn-gold" onclick="gerarListaFaltantes()" style="padding:10px 24px;">⚡ Gerar lista</button>
+        <button class="btn btn-secondary" onclick="limparListaFaltantes()" style="padding:10px 16px;">Limpar</button>
+      </div>
+      <div id="wish-summary" style="font-size:12px;color:var(--muted);min-height:18px;margin-bottom:4px"></div>
+      <div id="wish-result" class="wish-result-box" style="display:none"></div>
+      <button class="btn-wish-copy" id="btn-wish-copy" onclick="copiarListaFaltantes()" style="display:none">📋 Copiar lista para WhatsApp</button>
+    </div>
+
+  </div><!-- /page-gestao -->
+
+  <!-- ═══ PÁGINA 2: ATUALIZAÇÃO ═══ -->
+  <div class="page" id="page-acervo">
+
+    <!-- ATUALIZAR ESTOQUE -->
+    <div class="section-label">Atualizar estoque
+      <button class="btn-society" onclick="pedirSenhaSociedade()" style="font-size:12px;padding:7px 14px;margin-left:auto">🤝 Sociedade</button>
+    </div>
+    <div class="panel blue-top">
+      <div class="panel-title">Gerenciar acervo</div>
+      <div class="input-row">
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:160px;">
+          <input type="text" id="hist-person" class="hist-person-input" placeholder="Nome (ex: João)" style="width:100%">
+          <select id="hist-type" style="background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'Barlow',sans-serif;font-size:13px;padding:9px 14px;outline:none;width:100%;cursor:pointer;">
+            <option value="Venda">💰 Venda</option>
+            <option value="Troca">🔄 Troca</option>
+            <option value="Compra">🛒 Compra</option>
+            <option value="Atualizacao">🆙 Atualização</option>
+          </select>
+        </div>
+        <textarea id="sticker-input" placeholder="Códigos — ex: MEX1, CAN5, BIH13, QAT9 (vírgula, espaço ou linha)" style="flex:1;min-width:200px;min-height:56px;"></textarea>
+        <div class="btn-col">
+          <button class="btn btn-add" onclick="pedirSenha('add')">+ Entrou</button>
+          <button class="btn btn-remove" onclick="pedirSenha('remove')">− Saiu</button>
+        </div>
+      </div>
+      <div class="msg" id="update-msg"></div>
+      <div id="save-status" style="font-size:12px;margin-top:4px;font-weight:500;min-height:16px;"></div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="section-label">Histórico de transações</div>
+    <div class="panel blue-top">
+      <div class="panel-title">Registro de entradas e saídas</div>
+      <div class="hist-table-wrap">
+        <table class="hist-table">
+          <thead><tr>
+            <th>Data/Hora</th><th>Ação</th><th>Tipo</th><th>Pessoa</th><th>Figurinhas</th><th class="right" style="text-align:right">Qtd</th><th></th>
+          </tr></thead>
+          <tbody id="hist-body"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+        <button class="btn btn-secondary" style="font-size:12px;padding:7px 14px;" onclick="exportarHistoricoXLSX()">📥 Exportar XLSX</button>
+      <button class="btn btn-secondary" style="font-size:12px;padding:7px 14px;" onclick="pedirSenhaHist()">🗑 Limpar histórico</button>
+      </div>
+    </div>
+
+  </div><!-- /page-acervo -->
+
+</main>
+
+<!-- EDIT HISTORY MODAL -->
+<div class="edit-overlay" id="edit-overlay">
+  <div class="edit-modal">
+    <h3>✏️ Editar transação</h3>
+    <p class="edit-meta" id="edit-meta"></p>
+    <div class="edit-field">
+      <label>Tipo de transação</label>
+      <select id="edit-tipo">
+        <option value="Venda">💰 Venda</option>
+        <option value="Troca">🔄 Troca</option>
+        <option value="Compra">🛒 Compra</option>
+        <option value="Atualizacao">🆙 Atualização</option>
+        <option value="—">— Não informado</option>
+      </select>
+    </div>
+    <div class="edit-field">
+      <label>Pessoa</label>
+      <input type="text" id="edit-pessoa" placeholder="Nome da pessoa">
+    </div>
+    <div class="edit-field">
+      <label>Figurinhas</label>
+      <textarea id="edit-codes" rows="3" style="width:100%;resize:vertical;" placeholder="Códigos — ex: MEX1, BRA14, SEN7"></textarea>
+      <p style="font-size:11px;color:var(--muted);margin-top:4px">⚠️ Ao editar, o estoque será recalculado automaticamente.</p>
+    </div>
+    <div class="edit-actions">
+      <button class="btn btn-secondary" onclick="fecharEditModal()">Cancelar</button>
+      <button class="btn btn-add" onclick="pedirSenhaEdit()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOCIETY MODAL -->
+<div class="soc-overlay" id="soc-overlay">
+  <div class="soc-modal">
+    <h3>🤝 Painel da Sociedade</h3>
+    <p class="soc-subtitle">Controle de figurinhas e receita entre os sócios · Acesso restrito</p>
+    <div id="soc-rotation-info" style="margin-bottom:16px;font-size:13px;color:var(--muted)"></div>
+    <table class="soc-table">
+      <thead><tr>
+        <th>Sócio</th>
+        <th class="right">Qtd Inicial</th>
+        <th class="right" style="color:#e07b39">Qtd Trocada</th>
+        <th class="right">Qtd Vendida</th>
+        <th class="right">Em Estoque</th>
+        <th class="right">Valor Vendido</th>
+        <th class="right">Parte (1/3)</th>
+      </tr></thead>
+      <tbody id="soc-tbody"></tbody>
+    </table>
+    <div class="soc-summary" id="soc-summary"></div>
+    <button class="soc-close" onclick="fecharSociedade()">Fechar</button>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="pwd-overlay" id="pwd-overlay">
+  <div class="pwd-modal" id="pwd-modal">
+    <div class="pwd-modal-icon">🔒</div>
+    <h3>Área restrita</h3>
+    <p>Digite a senha para confirmar a atualização.</p>
+    <div class="pwd-dots">
+      <div class="pwd-dot" id="d0"></div><div class="pwd-dot" id="d1"></div>
+      <div class="pwd-dot" id="d2"></div><div class="pwd-dot" id="d3"></div>
+    </div>
+    <div class="pwd-numpad">
+      <button class="pwd-key" onclick="pwdKey('1')">1</button>
+      <button class="pwd-key" onclick="pwdKey('2')">2</button>
+      <button class="pwd-key" onclick="pwdKey('3')">3</button>
+      <button class="pwd-key" onclick="pwdKey('4')">4</button>
+      <button class="pwd-key" onclick="pwdKey('5')">5</button>
+      <button class="pwd-key" onclick="pwdKey('6')">6</button>
+      <button class="pwd-key" onclick="pwdKey('7')">7</button>
+      <button class="pwd-key" onclick="pwdKey('8')">8</button>
+      <button class="pwd-key" onclick="pwdKey('9')">9</button>
+      <button class="pwd-key del" onclick="pwdKey('del')">⌫</button>
+      <button class="pwd-key" onclick="pwdKey('0')">0</button>
+      <button class="pwd-key del" onclick="pwdKey('clr')">✕</button>
+    </div>
+    <button class="pwd-cancel" onclick="fecharSenha()">Cancelar</button>
+  </div>
+</div>
+
+<div class="footer-stripe"></div>
+<footer>
+  <div class="footer-sig">
+    <strong>Lucas Nascimento</strong>
+    <span>Data Analyst Professional</span>
+  </div>
+  <div class="footer-right">
+    <p>Copa do Mundo FIFA <strong>2026</strong></p>
+    <p>Controle de Figurinhas Panini</p>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
