@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Firebase deploy cache
+.firebase/
+
+# Regras do RTDB — contêm e-mails de admin; repo é público.
+# A fonte da verdade é o próprio Firebase (deploy via `firebase deploy --only database`).
+database.rules.json
